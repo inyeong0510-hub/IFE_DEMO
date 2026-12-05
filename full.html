@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>학기 안심환율 시제품</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a fintech app mock-up shown in a class demo, calm and exact
+   IDEA a real remittance-insurance app a Kazakh parent would use, with the issuer's desk behind it
+   PICTURE the live payout chart (KRW received vs rate in 6 months, floor drawn as a hard line); operator side: path + P&L lines
+   COLOUR warm signal red leads (familiar to local fintech users), gold marks the floor, green for gains, white panels
+   TYPE IBM Plex Sans KR 700 + 400
+   LAYOUT laptop: phone left, chart right; operator two columns; phone: stack phone then chart */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#1a0f0d);--ink:light-dark(#2a1714,#f6ecea);--mute:light-dark(#76605c,#c2a8a3);--line:light-dark(#f0dcd8,#4a2a26);--sky:#e04a3a;--skyd:light-dark(#b8352a,#ff8a7a);--band:light-dark(#e04a3a,#5a1a14);--gold:#f2b705;--coral:light-dark(#9b2c22,#ff9b8f);--pos:light-dark(#1d8a5a,#5fd39b);--panel:light-dark(#ffffff,#24130f);--soft:light-dark(#fdf0ee,#3a1a17)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans KR",system-ui,sans-serif;overflow-x:clip}
+button,input{font:inherit;color:inherit}
+.top{background:var(--band);color:#fff;padding:18px max(4vw,16px) 0}
+.top .row{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:flex-end;justify-content:space-between;max-width:1240px;margin:0 auto}
+h1{font-size:clamp(26px,3.4vw,38px);line-height:1.05;letter-spacing:-.02em;margin:0 0 4px;text-wrap:balance}
+.sub{font-size:13px;opacity:.9;margin:0 0 14px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.tab{border:0;background:rgba(255,255,255,.18);color:#fff;padding:10px 18px;min-height:44px;border-radius:10px 10px 0 0;cursor:pointer;font-weight:500}
+.tab[aria-selected=true]{background:var(--bg);color:var(--ink);font-weight:700}
+.lang{display:flex;border:1px solid rgba(255,255,255,.6);border-radius:22px;overflow:hidden;margin-bottom:14px}
+.lang button{border:0;background:none;color:#fff;padding:8px 14px;min-height:40px;cursor:pointer}
+.lang button[aria-pressed=true]{background:#fff;color:#0f2a33;font-weight:700}
+main{max-width:1240px;margin:0 auto;padding:24px max(4vw,16px) 48px}
+.grid{display:grid;grid-template-columns:390px minmax(0,1fr);gap:28px;align-items:start}
+.phone{border:10px solid #2a1714;border-radius:42px;background:var(--panel);overflow:hidden;box-shadow:0 14px 30px rgba(80,20,10,.18)}
+.status{display:flex;justify-content:space-between;font-size:13px;font-weight:700;padding:8px 22px 4px}
+.app{padding:4px 18px 20px;min-height:600px;display:flex;flex-direction:column}
+.brand{display:flex;align-items:center;gap:10px;margin:4px 0 12px}
+.brand b{font-size:18px}
+.stepsX{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-bottom:16px}
+.steps button{border:0;border-bottom:3px solid var(--line);background:none;padding:8px 2px;min-height:44px;cursor:pointer;color:var(--mute);font-size:14px}
+.steps button[aria-current=step]{border-color:var(--sky);color:var(--ink);font-weight:700}
+.lab{font-size:13px;color:var(--mute);margin:12px 0 6px}
+.amt{display:flex;align-items:center;border:1.5px solid var(--line);border-radius:12px;padding:0 14px;background:var(--panel)}
+.amt input{border:0;background:none;font-size:22px;font-weight:700;width:100%;padding:10px 0;outline:none;text-align:right}
+.amt:focus-within{border-color:var(--sky)}
+.amt span{margin-left:8px;color:var(--mute)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1.5px solid var(--line);background:var(--panel);border-radius:20px;padding:6px 14px;min-height:40px;cursor:pointer;font-size:14px}
+.chip[aria-pressed=true]{border-color:var(--sky);background:var(--soft);font-weight:700}
+button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.card{background:var(--soft);border-radius:16px;padding:14px 16px;margin-top:14px}
+.kv{display:flex;justify-content:space-between;gap:10px;padding:5px 0;font-size:15px}
+.kv b,.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.big{font-size:30px;font-weight:700;line-height:1.1;letter-spacing:-.02em;white-space:nowrap}
+.gold{color:light-dark(#a57a00,#f2c94c)}
+.pos{color:var(--pos)}.neg{color:var(--coral)}
+.cta{margin-top:auto;padding-top:16px}
+.btn{width:100%;border:0;border-radius:14px;background:var(--sky);color:#fff;font-weight:700;padding:14px;min-height:50px;cursor:pointer;font-size:16px}
+.btn.ghost{background:none;color:var(--skyd);border:1.5px solid var(--line);margin-top:8px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+input[type=range]{width:100%;accent-color:var(--sky);height:44px}
+.fine{font-size:13px;color:var(--mute)}
+.check{display:flex;gap:10px;align-items:flex-start;font-size:14px;margin-top:12px;cursor:pointer}
+.check input{width:20px;height:20px;margin-top:2px;accent-color:var(--sky)}
+.panel{border:1px solid var(--line);border-radius:18px;padding:20px;background:var(--panel)}
+.panel h2{font-size:22px;line-height:1.2;margin:0 0 4px;letter-spacing:-.01em}
+.fig{position:relative;min-height:360px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.fig.s{min-height:250px}
+svg text{font:13px "IBM Plex Sans KR",sans-serif;fill:var(--mute);paint-order:stroke;stroke:var(--panel);stroke-width:4px}
+svg text.k{fill:var(--ink);font-weight:700}
+.trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:14px}
+.sc{border:1.5px solid var(--line);border-radius:14px;padding:10px 12px;background:var(--panel);cursor:pointer;text-align:left;min-height:44px}
+.sc[aria-pressed=true]{border-color:var(--sky);background:var(--soft)}
+.sc small{display:block;color:var(--mute);font-size:13px}
+.sc b{font-size:18px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:24px;align-items:start}
+.stackbar{display:flex;height:34px;border-radius:8px;overflow:hidden;margin:10px 0 6px}
+.stackbar div{display:flex;align-items:center;justify-content:center;color:#fff;font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden}
+table{width:100%;border-collapse:collapse;font-size:15px}
+td,th{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left}
+td.r,th.r{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+tr.tot td{font-weight:700;border-bottom:2px solid var(--ink)}
+.row2{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.row2 .btn{width:auto;flex:1 1 160px}
+.done{text-align:center;padding:30px 4px}
+.done svg{width:84px;height:84px}
+.app{position:relative}
+.splash{margin:-4px -18px -20px;padding:28px 24px 26px;min-height:660px;display:flex;flex-direction:column;background:linear-gradient(165deg,#e04a3a,#a92e24);color:#fff}
+.splash h2{font-size:28px;line-height:1.15;letter-spacing:-.02em;margin:auto 0 10px;text-wrap:balance}
+.splash p{margin:0 0 18px;opacity:.92;font-size:15px}
+.splash .btn{background:#fff;color:#b8352a}
+.dots{display:flex;gap:6px;justify-content:center;margin:0 0 16px}.dots i{width:18px;height:4px;border-radius:2px;background:rgba(255,255,255,.4)}.dots i:first-child{background:#fff}
+.search{display:flex;align-items:center;gap:8px;background:var(--soft);border-radius:22px;padding:9px 14px;color:var(--mute);font-size:14px;margin:2px 0 12px}
+.cards{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:4px;margin:0 -18px;padding-inline:18px}
+.mcard{flex:0 0 80%;scroll-snap-align:start;border-radius:16px;padding:12px 14px;color:#fff;min-height:96px;display:flex;flex-direction:column;justify-content:space-between}
+.mcard small{font-size:12px;opacity:.9}.mcard b{font-size:21px;white-space:nowrap}
+.mcard.a{background:linear-gradient(135deg,#e04a3a,#c93e30)}.mcard.g{background:linear-gradient(135deg,#f2b705,#d79a00);color:#2a2000}
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:14px 0}
+.tile{border:0;background:var(--soft);border-radius:14px;padding:10px 2px 8px;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12px;cursor:pointer;min-height:70px;position:relative;line-height:1.2;text-align:center}
+.tile svg{width:24px;height:24px;stroke:var(--skyd);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.tile.hot{background:var(--sky);color:#fff;font-weight:700}.tile.hot svg{stroke:#fff}
+.pill{font-size:11px;font-weight:700;border-radius:8px;padding:1px 6px;background:#f2b705;color:#2a2000;white-space:nowrap}
+.tile .pill{position:absolute;top:-6px;right:-2px}
+.h3{font-size:17px;font-weight:700;margin:6px 0 6px}
+.lrow{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);cursor:pointer;background:none;border-left:0;border-right:0;border-top:0;width:100%;text-align:left;min-height:52px}
+.av{width:36px;height:36px;border-radius:50%;flex:none;display:grid;place-items:center;color:#fff;font-weight:700;font-size:14px}
+.lrow>span:not(.av){flex:1}.lrow small{display:block;color:var(--mute);font-size:12px}
+.bar2{display:flex;align-items:center;gap:8px;margin:2px 0 10px}
+.back{border:0;background:none;width:40px;height:40px;border-radius:50%;cursor:pointer;font-size:20px}
+.bar2 b{font-size:17px}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:var(--soft);border-radius:12px;padding:4px;margin-bottom:12px}
+.seg button{border:0;background:none;border-radius:9px;padding:8px 2px;min-height:40px;cursor:pointer;font-size:14px;color:var(--mute)}
+.seg button[aria-current=step]{background:var(--sky);color:#fff;font-weight:700}
+.tabbar{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid var(--line);padding:6px 6px 10px;background:var(--panel)}
+.tabbar button{border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;color:var(--mute);cursor:pointer;min-height:48px}
+.tabbar svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.tabbar button.on{color:var(--skyd);font-weight:700}
+#sDiff{white-space:normal;font-size:clamp(24px,7vw,30px)}
+.xfer{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.xfer .arw{color:var(--sky);font-size:22px;font-weight:700}.xfer b:first-child{font-size:20px}
+.brow{display:grid;grid-template-columns:5.5em minmax(0,1fr) auto;gap:8px;align-items:center;padding:6px 0;font-size:14px}
+.btrack{height:14px;background:var(--line);border-radius:7px;overflow:hidden}.bfill{height:100%;border-radius:7px;transition:width .3s}
+.sw{display:flex;align-items:center;gap:10px;margin-top:12px;cursor:pointer;font-size:15px;font-weight:500}
+.sw input{position:absolute;opacity:0;width:1px;height:1px}.knob{width:46px;height:26px;border-radius:13px;background:var(--line);position:relative;flex:none;transition:background .2s}
+.knob::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:left .2s;box-shadow:0 1px 3px rgba(0,0,0,.3)}
+.sw input:checked+.knob{background:var(--sky)}.sw input:checked+.knob::after{left:23px}.sw input:focus-visible+.knob{outline:3px solid var(--gold);outline-offset:2px}
+.paygrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.pay{border:1.5px solid var(--line);background:var(--panel);border-radius:14px;padding:10px 12px;text-align:left;cursor:pointer;min-height:64px}
+.pay[aria-pressed=true]{border-color:var(--sky);background:var(--soft)}
+.pay small{display:block;color:var(--mute);font-size:12px;line-height:1.3}.pay b{display:block;font-size:17px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.hide{display:none!important}
+@media(max-width:960px){.grid,.two{grid-template-columns:minmax(0,1fr)}.phone{max-width:420px;margin:0 auto;width:100%}}
+@media(max-width:600px){.trio{grid-template-columns:minmax(0,1fr)}.app{min-height:0}.phone{border-width:6px;border-radius:28px}}
+@media(prefers-reduced-motion:no-preference){.marker{transition:transform .25s ease}}
+</style>
+</head>
+<body>
+<header class="top"><div class="row">
+  <div><h1 data-i="title">학기 안심환율</h1><p class="sub" data-i="subtitle">카자흐 유학생 가족을 위한 원화 정산 텡게 풋 · 금융공학개론 수업 자료용 시제품 · 실제 금융회사 화면이 아닙니다 (기준일 2026-11-27 실제 환율·금리, 계약은 가상)</p>
+    <div class="tabs" role="tablist"><button class="tab" role="tab" id="tCust" aria-selected="true" data-i="tabCust">고객 화면</button><button class="tab" role="tab" id="tOps" aria-selected="false" data-i="tabOps">판매사 화면</button></div></div>
+  <div class="lang" role="group" aria-label="language"><button id="lKo" aria-pressed="true">한국어</button><button id="lEn" aria-pressed="false">English</button><button id="lKk" aria-pressed="false">Қазақша</button></div>
+</div></header>
+
+<main>
+<section id="vCust" class="grid">
+  <div class="phone"><div class="status"><span>9:41</span><span>5G ▮▮▮</span></div>
+  <div class="app">
+    <div id="p0">
+      <div class="splash">
+        <div class="brand" style="color:#fff"><svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><path d="M17 2 30 7v9c0 8-6 13-13 16C10 29 4 24 4 16V7z" fill="#fff"/><path d="M17 2v30C10 29 4 24 4 16V7z" fill="#fde3df"/><circle cx="17" cy="15" r="5" fill="#f2b705"/><path d="M9 22h16" stroke="#b8352a" stroke-width="2.5" stroke-linecap="round"/></svg><b data-i="title">학기 안심환율</b></div>
+        <svg viewBox="0 0 300 230" style="width:100%;margin:14px 0 0" aria-hidden="true">
+          <path d="M20 190 Q150 20 280 120" fill="none" stroke="rgba(255,255,255,.55)" stroke-width="2.5" stroke-dasharray="4 7"/>
+          <circle cx="20" cy="190" r="9" fill="#fff"/><circle cx="280" cy="120" r="9" fill="#fff"/>
+          <text x="20" y="220" text-anchor="middle" style="fill:#fff;stroke:none;font-size:13px">Almaty</text><text x="280" y="150" text-anchor="middle" style="fill:#fff;stroke:none;font-size:13px">Ulsan</text>
+          <path d="M150 40 205 60v42c0 34-24 56-55 70-31-14-55-36-55-70V60z" fill="#fff" opacity=".96"/>
+          <path d="M150 40v132c-31-14-55-36-55-70V60z" fill="#fde3df"/>
+          <circle cx="150" cy="100" r="26" fill="#f2b705"/><circle cx="150" cy="100" r="19" fill="none" stroke="#d79a00" stroke-width="3"/>
+          <text x="150" y="108" text-anchor="middle" style="fill:#7a5800;stroke:none;font-size:22px;font-weight:700">₸</text>
+          <path d="M108 150h84" stroke="#e04a3a" stroke-width="6" stroke-linecap="round"/>
+        </svg>
+        <h2 data-i="spT">자녀 유학비, 환율 걱정 없이.</h2>
+        <p data-i="spS">텡게가 떨어져도 원화로 받는 금액에 바닥을 깔아 드려요.</p>
+        <div class="dots"><i></i><i></i><i></i></div>
+        <button class="btn" id="start" data-i="start">시작하기</button>
+      </div>
+    </div>
+
+    <div id="pH">
+      <div class="search">⌕ <span data-i="search">검색</span></div>
+      <div class="cards">
+        <div class="mcard a"><small data-i="acct">텡게 계좌</small><b>₸ 1,250,000</b></div>
+        <div class="mcard g"><small data-i="guard">학기 안심환율 · 최저 보장</small><b id="hMin"></b></div>
+      </div>
+      <div class="tiles">
+        <button class="tile" id="tSend"><svg viewBox="0 0 24 24"><path d="M4 12h14M13 6l6 6-6 6"/></svg><span data-i="t1">송금</span></button>
+        <button class="tile"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="6" height="6"/><rect x="14" y="4" width="6" height="6"/><rect x="4" y="14" width="6" height="6"/><path d="M14 14h6v6"/></svg><span>QR</span></button>
+        <button class="tile"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M3 10h18"/></svg><span data-i="t3">결제</span></button>
+        <button class="tile"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M4 12h16M12 4c3 3 3 13 0 16M12 4c-3 3-3 13 0 16"/></svg><span data-i="t4">해외 송금</span></button>
+        <button class="tile"><svg viewBox="0 0 24 24"><path d="M5 20V10l7-5 7 5v10z"/><path d="M10 20v-5h4v5"/></svg><span data-i="t5">적금</span></button>
+        <button class="tile"><svg viewBox="0 0 24 24"><path d="M3 21l3-9h12l3 9"/><path d="M8 12V7a4 4 0 0 1 8 0v5"/></svg><span data-i="t6">쇼핑</span></button>
+        <button class="tile"><svg viewBox="0 0 24 24"><path d="M2 16l20-8-6 12-3-5z"/></svg><span data-i="t7">여행</span></button>
+        <button class="tile hot" id="tShield"><span class="pill">NEW</span><svg viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6z"/><circle cx="12" cy="11" r="2.5"/></svg><span data-i="t8">안심환율</span></button>
+      </div>
+      <div class="h3" data-i="recent">최근 송금</div>
+      <button class="lrow" id="rDana"><span class="av" style="background:#e04a3a">A</span><span>Aruzhan <small data-i="dana">울산 · UNIST · 매달 송금</small></span><span style="flex:none;text-align:right"><b class="num">300,000 ₸</b><small class="num" id="hDanaKrw" style="display:block;color:var(--mute);font-size:12px"></small></span></button>
+      <button class="lrow" id="rArman"><span class="av" style="background:#f2b705;color:#2a2000">M</span><span>Marat <small data-i="arman">알마티 · 가족</small></span><b class="num">50,000 ₸</b></button>
+      <p class="fine" data-i="sample">화면 속 계좌·이름은 시연용 예시예요.</p>
+    </div>
+
+    <div id="p5">
+      <div class="bar2"><button class="back" id="bk5" aria-label="back">←</button><b data-i="sendT">Aruzhan에게 송금</b></div>
+      <div class="amt"><input id="amt2" inputmode="numeric" value="300,000" aria-label="KZT"><span>₸</span></div>
+      <div class="chips" style="margin-top:8px" id="amtChips2"></div>
+      <div class="card">
+        <div class="lab" style="margin-top:0" data-i="nowLab">지금 보내면 (오늘 환율)</div>
+        <div class="xfer"><b class="num" id="xKzt"></b><span class="arw">→</span><b class="num big" id="xNow"></b></div>
+        <p class="fine" style="margin:4px 0 0" id="xRate"></p>
+      </div>
+      <div class="lab" data-i="later">6개월 뒤 같은 금액을 보낸다면</div>
+      <div class="chips" id="scChips2"></div>
+      <label class="sw"><input type="checkbox" id="prot" checked><span class="knob"></span><span data-i="onLab">안심환율 적용</span></label>
+      <div class="card" style="margin-top:10px">
+        <div class="lab" style="margin-top:0" data-i="arrive">Aruzhan이 받는 원화</div>
+        <div class="brow"><span data-i="bNo">보장 없이</span><div class="btrack"><div class="bfill" id="bNo" style="background:var(--mute)"></div></div><b class="num" id="vNo"></b></div>
+        <div class="brow" id="rowYes"><span data-i="bYes">안심환율</span><div class="btrack"><div class="bfill" id="bYes" style="background:var(--sky)"></div></div><b class="num" id="vYes"></b></div>
+        <div class="big" id="xGain" style="margin-top:8px;white-space:normal;font-size:20px;line-height:1.25"></div>
+        <p class="fine" style="margin:6px 0 0" id="xNote"></p>
+      </div>
+      <div class="cta"><button class="btn" id="sendCta"></button><p class="fine" id="booked" style="text-align:center"></p></div>
+    </div>
+
+    <div id="flow">
+    <div class="bar2"><button class="back" id="bk" aria-label="back">←</button><b data-i="title">학기 안심환율</b></div>
+    <nav class="seg"><button id="s1" data-i="st1">① 견적</button><button id="s2" data-i="st2">② 시나리오</button><button id="s3" data-i="st3">③ 가입</button></nav>
+    <div id="p1">
+      <div class="lab" data-i="amtLab">자녀에게 보낼 금액 (6개월 뒤 1회)</div>
+      <div class="amt"><input id="amt" inputmode="numeric" value="300,000" aria-label="KZT"><span>₸</span></div>
+      <div class="chips" style="margin-top:8px" id="amtChips"></div>
+      <div class="lab" data-i="floorLab">보장할 바닥 (오늘 환율 대비)</div>
+      <div class="chips" id="floorChips"></div>
+      <div class="card">
+        <div class="kv"><span data-i="today">오늘 바꾸면</span><b id="qToday"></b></div>
+        <div class="kv"><span data-i="floorRate">바닥 환율</span><b id="qK"></b></div>
+        <div class="lab" style="margin-top:8px" data-i="minLab">6개월 뒤 최소 이만큼은 받아요</div>
+        <div class="big gold" id="qMin"></div>
+        <div class="kv" style="margin-top:8px"><span data-i="premLab">보험료 (가입할 때 1회)</span><b id="qPrem"></b></div>
+      </div>
+      <div class="cta"><button class="btn" id="go2" data-i="go2">환율이 바뀌면 어떻게 돼요?</button></div>
+    </div>
+
+    <div id="p2" class="hide">
+      <div class="lab" data-i="slLab">6개월 뒤 원/텡게 환율이 이렇게 된다면</div>
+      <div class="big" id="sChg"></div>
+      <input type="range" id="sl" min="-30" max="25" step="1" value="-20" aria-label="change">
+      <div class="chips" id="scChips"></div>
+      <div class="card">
+        <div class="kv"><span data-i="noProd">상품 없이</span><b id="sNo"></b></div>
+        <div class="kv"><span data-i="payout">보험금</span><b id="sPay"></b></div>
+        <div class="kv"><span data-i="premPaid">낸 보험료</span><b id="sPrem"></b></div>
+        <div class="kv" style="border-top:1px solid var(--line);margin-top:4px;padding-top:8px"><span data-i="withProd">상품 있으면</span><b id="sWith"></b></div>
+        <div class="big" id="sDiff" style="margin-top:6px"></div>
+        <p class="fine" id="sMsg" style="margin:6px 0 0"></p>
+      </div>
+      <div class="cta"><button class="btn" id="go3" data-i="go3">이 조건으로 가입하기</button></div>
+    </div>
+
+    <div id="p3" class="hide">
+      <div id="p3a">
+        <div class="card" style="margin-top:0">
+          <div class="kv"><span data-i="cAmt">보낼 금액</span><b id="cAmt"></b></div>
+          <div class="kv"><span data-i="cK">바닥 환율</span><b id="cK"></b></div>
+          <div class="kv"><span data-i="cDate">정산일</span><b>2027-05-28</b></div>
+          <div class="kv"><span data-i="cMin">최저 보장</span><b id="cMin"></b></div>
+          <div class="kv"><span data-i="cPrem">보험료</span><b id="cPrem"></b></div>
+        </div>
+        <p class="fine" data-i="rule">정산 방법: 정산일 환율(서울 원/달러 매매기준율 ÷ KASE 텡게/달러 종가)이 바닥보다 낮으면 그 차이 × 금액을 원화로 자녀 계좌에 지급해요. 높으면 지급은 없고, 송금은 평소처럼 하시면 돼요.</p>
+        <div class="lab" data-i="payLab">보험료 내는 방법</div>
+        <div class="paygrid" id="payChips"></div>
+        <p class="fine" id="payNote" style="margin:6px 0 0"></p>
+        <label class="check"><input type="checkbox" id="agree"><span data-i="agree">보험료는 돌려받지 못하고, 환율이 바닥 위면 보험금이 없다는 점을 이해했어요.</span></label>
+        <div class="cta"><button class="btn" id="join" disabled data-i="join">가입하기</button></div>
+      </div>
+      <div id="p3b" class="done hide">
+        <svg viewBox="0 0 84 84" aria-hidden="true"><circle cx="42" cy="42" r="40" fill="#e04a3a"/><path d="M25 43l12 12 23-25" stroke="#fff" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <h2 style="margin:12px 0 4px" data-i="doneT">가입 완료</h2>
+        <p class="num" style="margin:0">SFX-2026-1130-0427</p>
+        <p class="fine" id="payDone" style="margin:4px 0 0"></p>
+        <p class="fine" data-i="doneS">시연용 예시 번호예요. 판매사 화면에서 이 계약의 헤지를 확인해 보세요.</p>
+        <button class="btn" id="toOps" data-i="toOps">판매사 화면 보기</button>
+        <button class="btn ghost" id="again" data-i="again">처음부터</button>
+      </div>
+    </div>
+    </div>
+  </div>
+  <nav class="tabbar" id="tabbar"><button id="nHome" class="on"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg><span data-i="nHome">홈</span></button><button id="nSend"><svg viewBox="0 0 24 24"><path d="M4 12h14M13 6l6 6-6 6"/></svg><span data-i="t1">송금</span></button><button id="nShield"><svg viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6z"/></svg><span data-i="t8">안심환율</span></button><button id="nMe"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 15-5 16 0"/></svg><span data-i="nMe">내 정보</span></button></nav>
+  </div>
+
+  <div class="panel">
+    <h2 id="chT"></h2>
+    <p class="fine" style="margin:0 0 6px" data-i="chS">가로축: 6개월 뒤 원/텡게 환율 · 세로축: 받는 원화. 금색 선 아래로는 내려가지 않아요.</p>
+    <div class="fig"><svg id="pay"></svg></div>
+    <div class="trio" id="trio"></div>
+  </div>
+</section>
+
+<section id="vOps" class="hide">
+  <div class="two">
+    <div>
+      <div class="panel">
+        <h2 data-i="o1">이 계약의 보험료는 이렇게 나눠져요</h2>
+        <div class="stackbar" id="bar"></div>
+        <table><tbody id="tPrem"></tbody></table>
+        <p class="fine" data-i="o1n">공정가 = 외환용 블랙-숄즈(Garman-Kohlhagen), σX 13.0%, 원화 3.25%, 텡게 15.75%. 헤지 비용 = 밴드 헤지 몬테카를로 20,000 경로 평균(텡게당 약 0.0124원).</p>
+      </div>
+      <div class="panel" style="margin-top:20px">
+        <h2 data-i="o2">오늘 낼 헤지 주문</h2>
+        <table><tbody id="tOrd"></tbody></table>
+        <p class="fine" data-i="o2n">텡게/원 시장이 없어 두 시장을 거쳐요. 이후 델타가 ±0.05 넘게 벗어날 때만 다시 거래해요.</p>
+      </div>
+    </div>
+    <div class="panel">
+      <h2 id="oT"></h2>
+      <div class="chips" id="opsChips" style="margin:8px 0"></div>
+      <div class="fig s"><svg id="path"></svg></div>
+      <div class="fig s"><svg id="dlt"></svg></div>
+      <p class="fine" data-i="dCap"></p>
+      <div class="fig s"><svg id="pnl"></svg></div>
+      <table style="margin-top:8px"><tbody id="tPnl"></tbody></table>
+      <div class="row2"><button class="btn ghost" id="newPath" data-i="newPath">다른 경로</button><button class="btn ghost" id="basePath" data-i="basePath">기본 경로</button><button class="btn" id="mc" data-i="mc">경로 2,000개 평균</button></div>
+      <table style="margin-top:10px" id="tMc"></table>
+    </div>
+  </div>
+</section>
+</main>
+
+<script>
+{
+const ZB=[-0.7194513047464162,-0.16713872642811367,-0.43288496860665354,-0.6088336283841365,0.7910889597955743,-0.2962111272536811,-1.0021489293114727,-0.623805504066076,0.1322196349769108,2.215749811116787,0.3541795903763244,1.585343114804343,0.5913408475556762,-2.0648596826719405,0.4750223797267876,-0.7619020446708714,-1.2667092142606013,-0.9888402786841558,1.8920569429005447,-1.493021994281795,-0.5292436312181036,1.2588664319982708,0.762508384301604,-1.6268335158253906,-0.01809839432616288,-0.4256439995389721,-0.10311633877606027,0.8498225542052192,-0.48673122559578846,-0.22894970687756866,1.5619456091872108,-1.7622629541824022,-0.28222152051451227,0.5654429955210343,-1.1620529501306691,-0.5425190912271387,-1.2309851728921328,0.24873136419223046,-0.535561033066158,0.8842844853605557,1.1200398890571504,0.13831792392384687,-0.290849177121455,0.35375246999074106,0.14940019389352463,-1.134712418183895,1.1705590230927236,0.31849927776074133,0.8854982779404272,-1.281099877451449,0.9740058664078296,2.2132383329812373,0.7111651267326176,-1.3709186852571813,0.12738255651813046,0.030590095871242774,0.30974141773122615,-0.14576770113980558,0.5894019144693113,-0.37908953703038745,0.3209995857273001,-0.6051592000364043,0.18873690031575222,1.092594344079886,-0.40615076089976143,0.761208613955461,-0.8062660155605067,-0.2869704706673659,-0.15037033639808642,1.3453510375344033,-0.685126231994282,1.3166311980981833,-1.3908352634460606,-0.07223500315580561,1.0080613907418425,0.7885848570702325,-0.9322704852666608,-1.148117372509203,0.972155821841972,-1.1873557844802693,0.671402367938478,-0.44013306313688755,0.07451138240038013,2.423588658988721,1.6511220687323573,0.9336726896671356,-1.3058249418365422,0.40812669258528117,0.13854606769358008,-0.016859704980845377,1.4351574527392146,-1.6525163688055846,0.4054972373677712,0.21159745023956933,-0.6751718163153778,1.8288712048930473,-1.1977826633442643,0.11126664674481168,0.1638203901327093,-2.133467045722989,-1.3637835229477486,-0.8981539569773913,0.8789390605904671,1.038406395784048,0.6831101043661513,0.3246699003364652,-2.142646784448975,0.2998198267515853,-0.4385468737763723,1.2659318562826742,1.442773734534003,2.3447274636154045,0.7981604921467452,0.9055683370212706,-0.9635801997706769,0.16027568542591186,-1.170804118695394,0.9876150793090683,-1.1296731246258527,-0.13789190218262898,-0.7520595343522303,-0.3963170101091398,0.5413908200965449,-0.49313594800003435,0.30091614916488374,-0.9387218593358455];
+const P={X0:2.9168985176229,A0:1335.917656,B0:457.992504,rK:.0325,rZ:.1575,sig:.130351313387177,T:182/365,hk:3730/300000,mg:.01,band:.05,tc:.002,n:126};
+const S={payKzt:false,prot:true,booked:false,lang:'ko',tab:'cust',step:0,N:300000,floor:.9,chg:-.2,Z:ZB.slice(),joined:false,mc:null};
+const L={ko:{title:'학기 안심환율',subtitle:'카자흐 유학생 가족을 위한 원화 정산 텡게 풋 · 금융공학개론 수업 자료용 시제품 · 실제 금융회사 화면이 아닙니다 (기준일 2026-11-27 실제 환율·금리, 계약은 가상)',tabCust:'고객 화면',tabOps:'판매사 화면',st1:'① 견적',st2:'② 시나리오',st3:'③ 가입',amtLab:'자녀에게 보낼 금액 (6개월 뒤 1회)',floorLab:'보장할 바닥 (오늘 환율 대비)',today:'오늘 바꾸면',floorRate:'바닥 환율',minLab:'6개월 뒤 최소 이만큼은 받아요',premLab:'보험료 (가입할 때 1회)',go2:'환율이 바뀌면 어떻게 돼요?',slLab:'6개월 뒤 원/텡게 환율이 이렇게 된다면',noProd:'상품 없이',payout:'보험금',premPaid:'낸 보험료',withProd:'상품 있으면',go3:'이 조건으로 가입하기',cAmt:'보낼 금액',cK:'바닥 환율',cDate:'정산일',cMin:'최저 보장',cPrem:'보험료',rule:'정산 방법: 정산일 환율(서울 원/달러 매매기준율 ÷ KASE 텡게/달러 종가)이 바닥보다 낮으면 그 차이 × 금액을 원화로 자녀 계좌에 지급해요. 높으면 지급은 없고, 송금은 평소처럼 하시면 돼요.',agree:'보험료는 돌려받지 못하고, 환율이 바닥 위면 보험금이 없다는 점을 이해했어요.',join:'가입하기',doneT:'가입 완료',doneS:'시연용 예시 번호예요. 판매사 화면에서 이 계약의 헤지를 확인해 보세요.',toOps:'판매사 화면 보기',again:'처음부터',chS:'가로축: 6개월 뒤 원/텡게 환율 · 세로축: 받는 원화. 금색 선 아래로는 내려가지 않아요.',o1:'이 계약의 보험료는 이렇게 나눠져요',o1n:'공정가 = 외환용 블랙-숄즈(Garman-Kohlhagen), σX 13.0%, 원화 3.25%, 텡게 15.75%. 헤지 비용 = 밴드 헤지 몬테카를로 20,000 경로 평균(텡게당 약 0.0124원).',o2:'오늘 낼 헤지 주문',o2n:'텡게/원 시장이 없어 두 시장을 거쳐요. 이후 델타가 ±0.05 넘게 벗어날 때만 다시 거래해요.',newPath:'다른 경로',basePath:'기본 경로',mc:'경로 2,000개 평균',
+sendT:'Aruzhan에게 송금',payLab:'보험료 내는 방법',payK:'원화로 · 학생 계좌',payZ:'텡게로 · 부모님 송금과 함께',payNoteK:'Aruzhan의 원화 계좌에서 {k}을 한 번 내요.',payNoteZ:'부모님이 이번 송금에 {z} ₸을 함께 보내요. 오늘 환율 기준이고, 계약 금액은 {k}로 같아요.',payDoneK:'보험료 {k} · 학생 원화 계좌',payDoneZ:'보험료 {z} ₸ · 부모님 송금과 함께',nowLab:'지금 보내면 (오늘 환율)',later:'6개월 뒤 같은 금액을 보낸다면',onLab:'안심환율 적용',arrive:'Aruzhan이 받는 원화',bNo:'보장 없이',bYes:'안심환율',joinCta:'안심환율 가입하고 이 금액 보장받기',bookCta:'6개월 뒤 송금 예약하기',booked:'2027-05-28 송금 예약 완료 · 최소 {g} 도착 보장 (시연용)',rateL:'1₸ = {r}원 · 오늘 도착',gainY:'안심환율 덕분에 {d} 더 도착',gainN:'바닥 위라 보험금 없음 · 환율대로 도착',gainOff:'보장이 꺼져 있어요. 환율이 떨어진 만큼 덜 받아요.',noteY:'어떤 경우에도 최소 {g} 도착. 보험료 {p}(가입 때 1회)를 빼도 실질 최소 {m}.',noteOff:'안심환율을 켜면 최소 {g} 도착이 보장돼요.',spT:'자녀 유학비, 환율 걱정 없이.',spS:'텡게가 떨어져도 원화로 받는 금액에 바닥을 깔아 드려요.',start:'시작하기',search:'검색',acct:'텡게 계좌',guard:'학기 안심환율 · 최저 보장',t1:'송금',t3:'결제',t4:'해외 송금',t5:'적금',t6:'쇼핑',t7:'여행',t8:'안심환율',recent:'최근 송금',dana:'울산 · UNIST · 매달 송금',arman:'알마티 · 가족',sample:'화면 속 계좌·이름은 시연용 예시예요.',nHome:'홈',nMe:'내 정보',noGuard:'아직 가입 전',w:'원',lnNo:'상품 없이',lnWith:'상품 있으면',lnMin:'최저 보장',strong:'강세',mild:'약간 약세',crash:'급락',chT:'6개월 뒤 받는 원화: 상품이 있으면 바닥이 생겨요',fair:'공정가 (옵션 가치)',hedge:'헤지 비용',margin:'마진 (우리 수익)',total:'고객 보험료',ofAmt:'송금액 대비',up:'더 받아요',down:'덜 받아요',msgPay:'바닥 아래라 보험금이 나와요. 환율이 더 떨어져도 받는 돈은 그대로예요.',msgNo:'바닥 위라 보험금은 없어요. 보험료는 "안 써도 된 보험"의 값이에요.',msgUp:'텡게가 강해져서 오늘보다 더 받아요. 보험료만큼만 덜 받아요.',ordDelta:'델타',ordKzt:'KASE: 텡게 매도 → 달러 매수',ordUsd:'서울: 달러 매도 → 원화 매수',oT:'이 시나리오에서 우리 손익: 헤지 vs 헤지 없음',premIn:'보험료 수입',payOut:'보험금 지급',hedgePnl:'헤지 손익 (이자 포함)',tcost:'거래비용',net:'순이익 (헤지)',noH:'헤지 안 했다면',trades:'헤지 거래 횟수',pathLab:'원/텡게 경로',kLab:'바닥 K',pH:'헤지',pU:'헤지 없음',mcH:['','평균','표준편차','하위 5%'],mcR:'헤지한 순이익',days:'영업일',times:'회',dHold:'매도 텡게',dTgt:'목표',dCap:'빨간 선 = 은행이 팔아 둔 텡게, 노란 점선 = 목표(델타 × 금액), 점 = 헤지 거래. 텡게가 약해지면 더 팔고, 강해지면 되사요. 목표와 ±0.05 넘게 벌어질 때만 거래해요.'},
+kk:{title:'Семестр валюта қорғаны',subtitle:'Қазақ студенттерінің отбасыларына арналған, вонмен есептелетін теңге пут-опционы · «Қаржы инженериясына кіріспе» курсының оқу жобасы, нақты қаржы компаниясының қосымшасы емес (2026-11-27 нақты бағамдар мен мөлшерлемелер, келісімшарт шартты)',tabCust:'Клиент',tabOps:'Сатушы экраны',st1:'① Есеп',st2:'② Сценарий',st3:'③ Қосылу',amtLab:'Балаңызға жіберетін сома (6 айдан кейін, бір рет)',floorLab:'Кепілді төменгі шек (бүгінгі бағамға қатысты)',today:'Бүгін айырбастасаңыз',floorRate:'Төменгі шек бағамы',minLab:'6 айдан кейін кемінде осынша аласыз',premLab:'Сыйлықақы (қосылғанда бір рет)',go2:'Бағам өзгерсе не болады?',slLab:'6 айдан кейін вон/теңге бағамы осылай өзгерсе',noProd:'Өнімсіз',payout:'Өтемақы',premPaid:'Төленген сыйлықақы',withProd:'Өніммен',go3:'Осы шарттармен қосылу',cAmt:'Сома',cK:'Төменгі шек бағамы',cDate:'Есеп айырысу күні',cMin:'Кепілді ең аз сома',cPrem:'Сыйлықақы',rule:'Есеп айырысу: есеп айырысу күнгі бағам (Сеулдегі вон/доллар базалық бағамы ÷ KASE теңге/доллар жабылу бағамы) төменгі шектен төмен болса, айырманы сомаға көбейтіп, вонмен балаңыздың шотына төлейміз. Жоғары болса, төлем жоқ, ақшаны әдеттегідей жібере бересіз.',agree:'Сыйлықақы қайтарылмайтынын және бағам төменгі шектен жоғары болса өтемақы болмайтынын түсінемін.',join:'Қосылу',doneT:'Қорғау қосылды',doneS:'Бұл көрсетілімге арналған үлгі нөмір. Осы келісімшарттың хеджін сатушы экранынан көріңіз.',toOps:'Сатушы экранын ашу',again:'Басынан бастау',chS:'Көлденең: 6 айдан кейінгі вон/теңге бағамы · тік: алынатын вон. Алтын сызықтан төмен түспейсіз.',o1:'Сыйлықақы қалай құралады',o1n:'Әділ құн = валюталық Блэк-Шоулз (Garman-Kohlhagen), σX 13,0%, вон 3,25%, теңге 15,75%. Хедж шығыны = жолақты хеджбен 20 000 Монте-Карло жолының орташасы (теңгеге шамамен 0,0124 вон).',o2:'Бүгін берілетін хедж тапсырысы',o2n:'Теңге/вон нарығы жоқ, сондықтан екі нарық арқылы өтеміз. Кейін дельта ±0,05-тен асқанда ғана қайта сауда жасаймыз.',newPath:'Басқа жол',basePath:'Негізгі жол',mc:'2 000 жолдың орташасы',
+sendT:'Аружанға аудару',payLab:'Сыйлықақыны төлеу тәсілі',payK:'Вонмен · студент шоты',payZ:'Теңгемен · ата-ана аударымымен бірге',payNoteK:'Аружанның вон шотынан бір рет төленеді: {k}.',payNoteZ:'Ата-ана осы аударымға {z} ₸ қосып жібереді. Бүгінгі бағаммен; келісімшарт сомасы {k} болып қалады.',payDoneK:'Сыйлықақы {k} · студенттің вон шоты',payDoneZ:'Сыйлықақы {z} ₸ · ата-ана аударымымен',nowLab:'Қазір жіберсеңіз (бүгінгі бағам)',later:'6 айдан кейін осы соманы жіберсеңіз',onLab:'Валюта қорғанын қосу',arrive:'Аружан алатын вон',bNo:'Қорғаусыз',bYes:'Қорғаумен',joinCta:'Қосылып, осы соманы бекіту',bookCta:'6 айдан кейінгі аударымды жоспарлау',booked:'2027-05-28 аударым жоспарланды · кемінде {g} кепілді (көрсетілім)',rateL:'1₸ = {r} вон · бүгін жетеді',gainY:'Қорғаудың арқасында {d} артық жетеді',gainN:'Бағам төменгі шектен жоғары: өтемақы жоқ, нарықтық бағаммен жетеді',gainOff:'Қорғау өшірулі. Бағам түскен сайын Аружан азырақ алады.',noteY:'Қандай жағдайда да кемінде {g} жетеді. Сыйлықақы {p} (бір рет) шегерілгенде де кемінде {m}.',noteOff:'Қорғауды қоссаңыз, кемінде {g} жетуіне кепілдік беріледі.',spT:'Баланың оқу ақшасы — валюта уайымынсыз.',spS:'Теңге әлсіресе де, балаңыз алатын вонның төменгі шегі болады.',start:'Бастау',search:'Іздеу',acct:'Теңге шоты',guard:'Семестр қорғаны · кепілдік',t1:'Аудару',t3:'Төлем',t4:'Шетелге',t5:'Жинақ',t6:'Дүкен',t7:'Саяхат',t8:'Қорғау',recent:'Соңғы аударымдар',dana:'Ұлсан · UNIST · ай сайын',arman:'Алматы · отбасы',sample:'Экрандағы шоттар мен есімдер — көрсетілімге арналған үлгі.',nHome:'Басты',nMe:'Профиль',noGuard:'Әлі қосылмаған',
+w:' вон',lnNo:'Өнімсіз',lnWith:'Өніммен',lnMin:'Төменгі шек',strong:'Нығаю',mild:'Аздап әлсіреу',crash:'Күрт құлау',chT:'6 айдан кейін алынатын вон: өнім төменгі шек қосады',fair:'Әділ құн (опцион)',hedge:'Хедж шығыны',margin:'Маржа (біздің кіріс)',total:'Клиент сыйлықақысы',ofAmt:'сомаға қатысты',up:'артық аласыз',down:'кем аласыз',msgPay:'Бағам төменгі шектен төмен, сондықтан өтемақы төленеді. Бағам одан әрі түссе де, алатын сомаңыз өзгермейді.',msgNo:'Бағам төменгі шектен жоғары, өтемақы жоқ. Сыйлықақы — қажет болмаған қорғаудың бағасы.',msgUp:'Теңге нығайды, сондықтан бүгінгіден көп аласыз, тек сыйлықақы шегеріледі.',ordDelta:'Дельта',ordKzt:'KASE: теңге сату → доллар сатып алу',ordUsd:'Сеул: доллар сату → вон сатып алу',oT:'Осы сценарийдегі біздің нәтиже: хеджбен және хеджсіз',premIn:'Алынған сыйлықақы',payOut:'Өтемақы төлемі',hedgePnl:'Хедж нәтижесі (пайызбен)',tcost:'Мәміле шығындары',net:'Таза пайда (хеджбен)',noH:'Хеджсіз болса',trades:'Хедж мәмілелері',pathLab:'Вон/теңге жолы',kLab:'Төменгі шек K',pH:'Хеджбен',pU:'Хеджсіз',mcH:['','Орташа','Стандартты ауытқу','Төменгі 5%'],mcR:'Хеджбен таза пайда',days:'Жұмыс күндері',times:' рет',dHold:'Сатылған',dTgt:'Мақсат',dCap:'Қызыл — банк сатқан теңге, үзік сызық — мақсат (дельта × сома), нүктелер — хедж мәмілелері. Теңге әлсіресе көбірек сатамыз, нығайса кері сатып аламыз; мақсаттан ±0.05-тен асқанда ғана мәміле жасаймыз.'},
+en:{title:'Semester FX Shield',subtitle:'KRW-settled tenge put for Kazakh students\' families · class-project prototype, not a real financial company\'s app (real rates as of 2026-11-27, contract is fictional)',tabCust:'Customer',tabOps:'Issuer desk',st1:'① Quote',st2:'② Scenarios',st3:'③ Sign up',amtLab:'Amount to send your child (once, in 6 months)',floorLab:'Floor to guarantee (vs today\'s rate)',today:'If exchanged today',floorRate:'Floor rate',minLab:'In 6 months you receive at least',premLab:'Premium (paid once at sign-up)',go2:'What if the rate moves?',slLab:'If the KRW/KZT rate in 6 months moves by',noProd:'Without the product',payout:'Payout',premPaid:'Premium paid',withProd:'With the product',go3:'Sign up with these terms',cAmt:'Amount',cK:'Floor rate',cDate:'Settlement date',cMin:'Guaranteed minimum',cPrem:'Premium',rule:'Settlement: if the fixing (Seoul KRW/USD base rate ÷ KASE KZT/USD close) is below the floor, we pay the gap × amount in KRW to your child\'s account. If it is above, nothing is paid and you send money as usual.',agree:'I understand the premium is not refunded and there is no payout if the rate stays above the floor.',join:'Sign up',doneT:'You\'re covered',doneS:'Sample contract number for the demo. See how we hedge it on the issuer desk.',toOps:'Open issuer desk',again:'Start over',chS:'Horizontal: KRW/KZT rate in 6 months · vertical: KRW received. You never go below the gold line.',o1:'How this premium breaks down',o1n:'Fair value = FX Black-Scholes (Garman-Kohlhagen), σX 13.0%, KRW 3.25%, KZT 15.75%. Hedge cost = mean of 20,000 Monte Carlo paths with band hedging (about 0.0124 KRW per KZT).',o2:'Hedge order to place today',o2n:'There is no KZT/KRW market, so we go through two markets. After that we trade only when delta drifts more than ±0.05.',newPath:'Another path',basePath:'Base path',mc:'Average of 2,000 paths',
+sendT:'Send to Aruzhan',payLab:'How to pay the premium',payK:'In KRW · student account',payZ:'In KZT · with the parents’ transfer',payNoteK:'Paid once from Aruzhan’s KRW account: {k}.',payNoteZ:'The parents add {z} ₸ to this transfer. Converted at today’s rate; the contract amount stays {k}.',payDoneK:'Premium {k} · student KRW account',payDoneZ:'Premium {z} ₸ · with the parents’ transfer',nowLab:'If you send now (today\'s rate)',later:'If you send the same amount in 6 months',onLab:'FX Shield on',arrive:'KRW Aruzhan receives',bNo:'No cover',bYes:'FX Shield',joinCta:'Sign up and lock this amount',bookCta:'Schedule the transfer in 6 months',booked:'Transfer scheduled for 2027-05-28 · at least {g} guaranteed (demo)',rateL:'1₸ = {r} KRW · arrives today',gainY:'{d} more arrives thanks to FX Shield',gainN:'Above the floor: no payout, arrives at market rate',gainOff:'Cover is off. Aruzhan receives less as the rate falls.',noteY:'At least {g} arrives no matter what. Net of the premium {p} (paid once), at least {m}.',noteOff:'Turn FX Shield on to guarantee at least {g}.',spT:'Tuition money, safe from FX swings.',spS:'Even if the tenge falls, the KRW your child receives has a floor.',start:'Get started',search:'Search',acct:'Tenge account',guard:'Semester FX Shield · guaranteed',t1:'Send',t3:'Pay',t4:'Abroad',t5:'Savings',t6:'Shop',t7:'Travel',t8:'FX Shield',recent:'Recent transfers',dana:'Ulsan · UNIST · monthly',arman:'Almaty · family',sample:'Accounts and names on screen are demo samples.',nHome:'Home',nMe:'Profile',noGuard:'Not covered yet',w:' KRW',lnNo:'No cover',lnWith:'Covered',lnMin:'Floor',strong:'Strong',mild:'Mild weak',crash:'Crash',chT:'KRW received in 6 months: the product adds a floor',fair:'Fair value (option)',hedge:'Hedge cost',margin:'Margin (our revenue)',total:'Customer premium',ofAmt:'of amount',up:'more',down:'less',msgPay:'Below the floor, so the payout kicks in. Even if the rate falls further, you receive the same.',msgNo:'Above the floor, so no payout. The premium paid for cover you didn\'t need.',msgUp:'The tenge got stronger, so you receive more than today, minus the premium.',ordDelta:'Delta',ordKzt:'KASE: sell KZT → buy USD',ordUsd:'Seoul: sell USD → buy KRW',oT:'Our P&L in this scenario: hedged vs unhedged',premIn:'Premium received',payOut:'Payout',hedgePnl:'Hedge P&L (incl. interest)',tcost:'Transaction costs',net:'Net profit (hedged)',noH:'If unhedged',trades:'Hedge trades',pathLab:'KRW/KZT path',kLab:'Floor K',pH:'Hedged',pU:'Unhedged',mcH:['','Mean','Std dev','5th pct'],mcR:'Hedged net profit',days:'Business days',times:'',dHold:'Sold',dTgt:'Target',dCap:'Red = KZT the bank has sold, dashed = target (delta × amount), dots = hedge trades. We sell more KZT as it weakens and buy back as it strengthens, trading only when the gap to target exceeds ±0.05.'}};
+const t=k=>L[S.lang][k]??L.en[k];
+const $=id=>document.getElementById(id);
+const fW=v=>{const s=Math.round(v).toLocaleString('en-US');return S.lang==='ko'?s+'원':S.lang==='kk'?s+' вон':s+' KRW'};
+const fS=v=>(v>=0?'+':'−')+fW(Math.abs(v));
+const fP=v=>(v>=0?'+':'−')+Math.abs(v*100).toFixed(0)+'%';
+const nc=x=>{const z=Math.abs(x),k=1/(1+.2316419*z),p=1-Math.exp(-z*z/2)/Math.sqrt(2*Math.PI)*k*(.31938153+k*(-.356563782+k*(1.781477937+k*(-1.821255978+k*1.330274429))));return x>=0?p:1-p};
+const put=(s,K,T)=>{if(T<=0)return Math.max(K-s,0);const v=P.sig,d1=(Math.log(s/K)+(P.rK-P.rZ+v*v/2)*T)/(v*Math.sqrt(T)),d2=d1-v*Math.sqrt(T);return K*Math.exp(-P.rK*T)*nc(-d2)-s*Math.exp(-P.rZ*T)*nc(-d1)};
+const dlt=(s,K,T)=>{if(T<=0)return s<K?-1:0;const v=P.sig,d1=(Math.log(s/K)+(P.rK-P.rZ+v*v/2)*T)/(v*Math.sqrt(T));return -Math.exp(-P.rZ*T)*nc(-d1)};
+function quote(){const N=S.N,K=S.floor*P.X0,fair=N*put(P.X0,K,P.T),hedge=N*P.hk,margin=N*P.mg,prem=fair+hedge+margin;return{N,K,fair,hedge,margin,prem,min:N*K-prem,today:N*P.X0}}
+function sim(Z,XT,q){const n=P.n,dt=P.T/n,K=q.K,N=q.N,w=[0];for(let i=1;i<=n;i++)w.push(w[i-1]+Z[i-1]*Math.sqrt(dt));
+  const X=w.map((v,i)=>Math.exp(Math.log(P.X0)+i/n*Math.log(XT/P.X0)+P.sig*(v-i/n*w[n])));
+  let h=dlt(X[0],K,P.T),cash=q.prem/N-h*X[0]-Math.abs(h)*X[0]*P.tc,tcs=Math.abs(h)*X[0]*P.tc,tr=1;
+  const mH=[(cash+h*X[0]-put(X[0],K,P.T))*N],mU=[q.prem-N*put(X[0],K,P.T)],Hd=[[0,-h*N]],Gd=[[0,-h*N]],Tk=[[0,-h*N]];
+  for(let i=1;i<=n;i++){const s=X[i];cash*=Math.exp(P.rK*dt);h*=Math.exp(P.rZ*dt);
+    if(i<n){const g=dlt(s,K,P.T-i*dt);Gd.push([i,-g*N]);if(Math.abs(g-h)>P.band){const d=g-h;cash-=d*s+Math.abs(d)*s*P.tc;tcs+=Math.abs(d)*s*P.tc;h=g;tr++;Tk.push([i,-h*N])}}else Gd.push([i,(X[n]<K?1:0)*N]);Hd.push([i,-h*N]);
+    const tau=i<n?P.T-i*dt:0;mH.push((cash+h*s-put(s,K,tau))*N);mU.push(q.prem*Math.exp(P.rK*i*dt)-N*put(s,K,tau))}
+  const pay=Math.max(K-X[n],0)*N,net=mH[n];return{X,mH,mU,Hd,Gd,Tk,net,pay,tr,tc:tcs*N,un:mU[n],hp:net-q.prem+pay+tcs*N}}
+let seed=1;const rnd=()=>{seed|=0;seed=seed+0x6D2B79F5|0;let x=Math.imul(seed^seed>>>15,1|seed);x=x+Math.imul(x^x>>>7,61|x)^x;return((x^x>>>14)>>>0)/4294967296};
+const rn=()=>{let u=0;while(u===0)u=rnd();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*rnd())};
+function chart(svg,o){const W=svg.clientWidth,H=svg.clientHeight;if(!W||!H)return;const m={l:W<520?44:58,r:W<520?66:96,t:14,b:34};
+  const x=v=>m.l+(v-o.x0)/(o.x1-o.x0)*(W-m.l-m.r),y=v=>H-m.b-(v-o.y0)/(o.y1-o.y0)*(H-m.t-m.b);let g='';
+  for(const v of o.yt)g+=`<line x1="${m.l}" x2="${W-m.r}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${m.l-6}" y="${y(v)+4}" text-anchor="end">${o.yf(v)}</text>`;
+  o.xt.forEach((v,i)=>{if(W<520&&i%2)return;g+=`<text x="${x(v)}" y="${H-m.b+18}" text-anchor="middle">${o.xf(v)}</text>`});
+  if(o.zero)g+=`<line x1="${m.l}" x2="${W-m.r}" y1="${y(0)}" y2="${y(0)}" stroke="var(--ink)" stroke-width="1"/>`;
+  if(o.fill)g+=`<path d="${o.fill.map((p,i)=>(i?'L':'M')+x(p[0])+','+y(p[1])).join('')}Z" fill="#f2b705" opacity=".18"/>`;
+  const ends=[];for(const s of o.s){g+=`<path d="${s.d.map((p,i)=>(i?'L':'M')+x(p[0]).toFixed(1)+','+y(p[1]).toFixed(1)).join('')}" fill="none" stroke="${s.c}" stroke-width="${s.w||2.5}" ${s.dash?'stroke-dasharray="6 5"':''}/>`;const e=s.d[s.d.length-1];ends.push({y:y(e[1]),l:s.l,c:s.c})}
+  ends.sort((a,b)=>a.y-b.y);for(let i=1;i<ends.length;i++)if(ends[i].y-ends[i-1].y<16)ends[i].y=ends[i-1].y+16;
+  for(const e of ends)g+=`<text class="k" x="${W-m.r+6}" y="${e.y+4}" style="fill:${e.c}">${e.l}</text>`;
+  if(o.mk)for(const k of o.mk)g+=`<circle cx="${x(k[0])}" cy="${y(k[1])}" r="6" fill="${k[2]}" stroke="var(--panel)" stroke-width="2"/>`;
+  if(o.vl!=null)g+=`<line x1="${x(o.vl)}" x2="${x(o.vl)}" y1="${m.t}" y2="${H-m.b}" stroke="var(--ink)" stroke-dasharray="2 4"/>`;
+  if(o.xl)g+=`<text x="${W-4}" y="${H-m.b+18}" text-anchor="end">${o.xl}</text>`;svg.innerHTML=g}
+const tk=(a,b,n)=>{const st=Math.pow(10,Math.floor(Math.log10((b-a)/n))),u=[1,2,5,10].map(k=>k*st).find(s=>(b-a)/s<=n)||st*10,o=[];for(let v=Math.ceil(a/u)*u;v<=b+1e-9;v+=u)o.push(+v.toFixed(6));return o};
+const man=v=>S.lang==='ko'?Math.round(v/1e4).toLocaleString()+'만':Math.round(v/1e3).toLocaleString()+'k';
+function drawPay(){const q=quote(),N=q.N,xs=[];for(let c=-.32;c<=.27;c+=.005)xs.push(P.X0*(1+c));
+  const no=xs.map(v=>[v,N*v]),wi=xs.map(v=>[v,N*Math.max(v,q.K)-q.prem]),fl=xs.map(v=>[v,q.min]);
+  const fill=wi.filter(p=>p[0]<q.K-q.prem/N).concat(no.filter(p=>p[0]<q.K-q.prem/N).reverse());
+  const XT=P.X0*(1+S.chg),ys=no.map(p=>p[1]).concat(wi.map(p=>p[1]));const y0=Math.min(...ys)*.97,y1=Math.max(...ys)*1.02;
+  chart($('pay'),{x0:xs[0],x1:xs[xs.length-1],y0,y1,yt:tk(y0,y1,5),yf:man,xt:tk(xs[0],xs[xs.length-1],6),xf:v=>v.toFixed(2),fill:fill.length>2?fill:null,
+    s:[{d:no,c:'var(--mute)',l:t('lnNo'),dash:1,w:2},{d:wi,c:'var(--sky)',l:t('lnWith'),w:3.5},{d:fl,c:'#f2b705',l:t('lnMin'),w:2}],
+    mk:[[XT,N*XT,'var(--mute)'],[XT,N*Math.max(XT,q.K)-q.prem,'var(--sky)']],vl:XT,xl:S.lang==='ko'?'원/텡게':S.lang==='kk'?'вон/теңге':'KRW per KZT'})}
+function scen(){const q=quote(),XT=P.X0*(1+S.chg),no=q.N*XT,pay=Math.max(q.K-XT,0)*q.N,wi=no+pay-q.prem;return{q,XT,no,pay,wi,d:wi-no}}
+function render(){const q=quote(),r=scen();document.documentElement.lang=S.lang;
+  document.querySelectorAll('[data-i]').forEach(e=>{e.textContent=t(e.dataset.i)});document.title=t('title');
+  $('lKo').setAttribute('aria-pressed',S.lang==='ko');$('lEn').setAttribute('aria-pressed',S.lang==='en');$('lKk').setAttribute('aria-pressed',S.lang==='kk');
+  $('tCust').setAttribute('aria-selected',S.tab==='cust');$('tOps').setAttribute('aria-selected',S.tab==='ops');
+  $('vCust').classList.toggle('hide',S.tab!=='cust');$('vOps').classList.toggle('hide',S.tab!=='ops');
+  [1,2,3].forEach(i=>{$('p'+i).classList.toggle('hide',S.step!==i);$('s'+i).toggleAttribute('aria-current',S.step===i);if(S.step===i)$('s'+i).setAttribute('aria-current','step')});
+  $('p0').classList.toggle('hide',S.step!==0);$('pH').classList.toggle('hide',S.step!==4);$('p5').classList.toggle('hide',S.step!==5);
+  $('hDanaKrw').textContent='≈ '+fW(300000*P.X0);
+  {const N=S.N,XT=P.X0*(1+S.chg),now=N*P.X0,no=N*XT,yes=N*Math.max(XT,q.K),g=N*q.K,mx=Math.max(now,no,yes)*1.04,f=(k,o)=>t(k).replace(/\{(\w)\}/g,(_,c)=>o[c]);
+   $('amtChips2').innerHTML=[200000,300000,500000].map(v=>`<button class="chip" data-a="${v}" aria-pressed="${S.N===v}">${v.toLocaleString()}₸</button>`).join('');
+   if(document.activeElement!==$('amt2'))$('amt2').value=N.toLocaleString('en-US');
+   $('xKzt').textContent=N.toLocaleString('en-US')+' ₸';$('xNow').textContent=fW(now);$('xRate').textContent=f('rateL',{r:P.X0.toFixed(4)});
+   $('scChips2').innerHTML=[[.1,'strong'],[-.05,'mild'],[-.2,'crash']].map(([v,k])=>`<button class="chip" data-c="${v}" aria-pressed="${Math.abs(S.chg-v)<1e-9}">${t(k)} ${fP(v)}</button>`).join('');
+   $('prot').checked=S.prot;$('rowYes').classList.toggle('hide',!S.prot);
+   $('bNo').style.width=(no/mx*100)+'%';$('bYes').style.width=(yes/mx*100)+'%';$('vNo').textContent=fW(no);$('vYes').textContent=fW(yes);
+   const d=yes-no;$('xGain').textContent=!S.prot?t('gainOff'):d>0?f('gainY',{d:fW(d)}):t('gainN');$('xGain').className='big '+(!S.prot?'neg':d>0?'pos':'');
+   $('xNote').textContent=S.prot?f('noteY',{g:fW(g),p:fW(q.prem),m:fW(q.min)}):f('noteOff',{g:fW(g)});
+   $('sendCta').textContent=S.joined?t('bookCta'):t('joinCta');$('booked').textContent=S.booked?f('booked',{g:fW(g)}):'';}$('flow').classList.toggle('hide',S.step<1||S.step>3);$('tabbar').classList.toggle('hide',S.step===0);
+  $('nHome').classList.toggle('on',S.step===4);$('nSend').classList.toggle('on',S.step===5);$('nShield').classList.toggle('on',S.step>=1&&S.step<=3);
+  $('hMin').textContent=S.joined?fW(q.min):t('noGuard');
+  $('amtChips').innerHTML=[200000,300000,500000].map(v=>`<button class="chip" data-a="${v}" aria-pressed="${S.N===v}">${v.toLocaleString()}₸</button>`).join('');
+  $('floorChips').innerHTML=[.85,.9,.95].map(v=>`<button class="chip" data-f="${v}" aria-pressed="${S.floor===v}">${Math.round(v*100)}%</button>`).join('');
+  const sc=[[.1,'strong'],[-.05,'mild'],[-.2,'crash']];
+  $('scChips').innerHTML=$('opsChips').innerHTML=sc.map(([v,k])=>`<button class="chip" data-c="${v}" aria-pressed="${Math.abs(S.chg-v)<1e-9}">${t(k)} ${fP(v)}</button>`).join('');
+  if(document.activeElement!==$('amt'))$('amt').value=S.N.toLocaleString('en-US');
+  $('qToday').textContent=fW(q.today);$('qK').textContent=q.K.toFixed(4);$('qMin').textContent=fW(q.min);$('qPrem').textContent=`${fW(q.prem)} (${(q.prem/q.today*100).toFixed(2)}%)`;
+  $('sl').value=Math.round(S.chg*100);$('sChg').textContent=`${fP(S.chg)} → ${r.XT.toFixed(4)}`;
+  $('sNo').textContent=fW(r.no);$('sPay').textContent=fW(r.pay);$('sPrem').textContent='−'+fW(q.prem);$('sWith').textContent=fW(r.wi);
+  $('sDiff').textContent=`${fS(r.d)} ${r.d>=0?t('up'):t('down')}`;$('sDiff').className='big '+(r.d>=0?'pos':'neg');
+  $('sMsg').textContent=r.pay>0?t('msgPay'):S.chg>0?t('msgUp'):t('msgNo');
+  $('cAmt').textContent=S.N.toLocaleString('en-US')+' ₸';$('cK').textContent=q.K.toFixed(4);$('cMin').textContent=fW(q.min);$('cPrem').textContent=S.payKzt?Math.round(q.prem/P.X0).toLocaleString('en-US')+' ₸':fW(q.prem);
+  {const k=fW(q.prem),z=Math.round(q.prem/P.X0).toLocaleString('en-US'),rp=(x)=>x.replace('{k}',k).replace('{z}',z);
+   $('payChips').innerHTML=`<button class="pay" id="payK" aria-pressed="${!S.payKzt}"><small>${t('payK')}</small><b>${k}</b></button><button class="pay" id="payZ" aria-pressed="${S.payKzt}"><small>${t('payZ')}</small><b>≈ ${z} ₸</b></button>`;
+   $('payNote').textContent=rp(S.payKzt?t('payNoteZ'):t('payNoteK'));
+   $('payDone').textContent=rp(S.payKzt?t('payDoneZ'):t('payDoneK'));}
+  $('p3a').classList.toggle('hide',S.joined);$('p3b').classList.toggle('hide',!S.joined);$('join').disabled=!$('agree').checked;
+  $('chT').textContent=t('chT');
+  $('trio').innerHTML=sc.map(([v,k])=>{const XT=P.X0*(1+v),d=Math.max(q.K-XT,0)*q.N-q.prem;return`<button class="sc" data-c="${v}" aria-pressed="${Math.abs(S.chg-v)<1e-9}"><small>${t(k)} ${fP(v)}</small><b class="${d>=0?'pos':'neg'}">${fS(d)}</b></button>`}).join('');
+  drawPay();renderOps()}
+function renderOps(){const q=quote(),XT=P.X0*(1+S.chg),r=sim(S.Z,XT,q),tot=q.prem;
+  $('bar').innerHTML=[[q.fair,'#e04a3a',t('fair')],[q.hedge,'#b8352a','H'],[q.margin,'#f2b705','M']].map(([v,c,l])=>`<div style="width:${v/tot*100}%;background:${c}">${Math.round(v/tot*100)}%</div>`).join('');
+  $('tPrem').innerHTML=[[t('fair'),q.fair],[t('hedge'),q.hedge],[t('margin'),q.margin]].map(([l,v])=>`<tr><td>${l}</td><td class="r">${fW(v)}</td><td class="r">${(v/q.today*100).toFixed(2)}%</td></tr>`).join('')+`<tr class="tot"><td>${t('total')}</td><td class="r">${fW(tot)}</td><td class="r">${(tot/q.today*100).toFixed(2)}%</td></tr>`;
+  const d=dlt(P.X0,q.K,P.T),kzt=-d*q.N,usd=kzt/P.B0;
+  $('tOrd').innerHTML=`<tr><td>${t('ordDelta')}</td><td class="r">${d.toFixed(4)}</td></tr><tr><td>${t('ordKzt')}</td><td class="r">${Math.round(kzt).toLocaleString()} ₸ → $${usd.toFixed(0)}</td></tr><tr><td>${t('ordUsd')}</td><td class="r">$${usd.toFixed(0)} → ${fW(usd*P.A0)}</td></tr>`;
+  $('oT').textContent=t('oT');const n=P.n,ix=r.X.map((v,i)=>i);
+  const xv=r.X.concat([q.K]),pv0=Math.min(...xv)*.97,pv1=Math.max(...xv)*1.03;
+  chart($('path'),{x0:0,x1:n,y0:pv0,y1:pv1,yt:tk(pv0,pv1,4),yf:v=>v.toFixed(2),xt:[0,21,42,63,84,105,126],xf:v=>v,s:[{d:r.X.map((v,i)=>[i,v]),c:'var(--sky)',l:'X'},{d:[[0,q.K],[n,q.K]],c:'#f2b705',l:t('kLab'),dash:1,w:2}]});
+  {const hv=r.Hd.concat(r.Gd).map(p=>p[1]).concat([0]),h1=Math.max(...hv)*1.08;
+  chart($('dlt'),{x0:0,x1:n,y0:0,y1:h1,yt:tk(0,h1,4),yf:v=>man(v)+' ₸',xt:[0,21,42,63,84,105,126],xf:v=>v,s:[{d:r.Gd,c:'#f2b705',l:t('dTgt'),dash:1,w:2},{d:r.Hd,c:'#e04a3a',l:t('dHold'),w:3}],mk:r.Tk.map(p=>[p[0],p[1],'#b8352a'])})}
+  const all=r.mH.concat(r.mU,[0]),a0=Math.min(...all),a1=Math.max(...all),pad=(a1-a0)*.08;
+  chart($('pnl'),{x0:0,x1:n,y0:a0-pad,y1:a1+pad,yt:tk(a0-pad,a1+pad,4),yf:v=>Math.round(v/1000).toLocaleString()+'k',xt:[0,21,42,63,84,105,126],xf:v=>v,zero:1,
+    s:[{d:r.mU.map((v,i)=>[i,v]),c:'var(--ink)',l:t('pU'),dash:1},{d:r.mH.map((v,i)=>[i,v]),c:'var(--sky)',l:t('pH'),w:3}]});
+  $('tPnl').innerHTML=[[t('premIn'),q.prem],[t('payOut'),-r.pay],[t('hedgePnl'),r.hp],[t('tcost'),-r.tc]].map(([l,v])=>`<tr><td>${l}</td><td class="r">${fS(v)}</td></tr>`).join('')+
+    `<tr class="tot"><td>${t('net')}</td><td class="r ${r.net>=0?'pos':'neg'}">${fS(r.net)}</td></tr><tr><td>${t('noH')}</td><td class="r ${r.un>=0?'pos':'neg'}">${fS(r.un)}</td></tr><tr><td>${t('trades')}</td><td class="r">${r.tr}${t('times')}</td></tr>`;
+  const m=S.mc&&S.mc.key===S.chg+'|'+S.N+'|'+S.floor?S.mc:null;
+  $('tMc').innerHTML=m?`<tr>${t('mcH').map((h,i)=>`<th class="${i?'r':''}">${h}</th>`).join('')}</tr><tr><td>${t('mcR')}</td><td class="r">${fS(m.mean)}</td><td class="r">${fW(m.sd)}</td><td class="r">${fS(m.p5)}</td></tr>`:''}
+function runMC(){const q=quote(),XT=P.X0*(1+S.chg),v=[];seed=20261130;for(let p=0;p<2000;p++){const Z=[];for(let i=0;i<P.n;i++)Z.push(rn());v.push(sim(Z,XT,q).net)}
+  v.sort((a,b)=>a-b);const mean=v.reduce((a,b)=>a+b,0)/v.length,sd=Math.sqrt(v.reduce((a,b)=>a+(b-mean)**2,0)/v.length);S.mc={key:S.chg+'|'+S.N+'|'+S.floor,mean,sd,p5:v[Math.floor(.05*v.length)]};renderOps()}
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.a){S.N=+b.dataset.a}else if(b.dataset.f){S.floor=+b.dataset.f}else if(b.dataset.c){S.chg=+b.dataset.c}
+  else switch(b.id){case'lKo':S.lang='ko';break;case'lEn':S.lang='en';break;case'lKk':S.lang='kk';break;case'tCust':S.tab='cust';break;case'tOps':case'toOps':S.tab='ops';break;
+    case'again':S.step=1;S.joined=false;$('agree').checked=false;break;case's1':case'tShield':case'nShield':S.step=1;break;case'rDana':case'tSend':case'nSend':S.step=5;S.booked=false;if(b.id==='rDana')S.N=300000;break;case'bk5':S.step=4;break;case'sendCta':if(S.joined)S.booked=true;else S.step=1;break;case'start':case'bk':case'nHome':S.step=4;break;case'nMe':case'rArman':S.step=4;break;case's2':case'go2':S.step=2;break;case's3':case'go3':S.step=3;break;
+    case'join':S.joined=true;break;case'payK':S.payKzt=false;break;case'payZ':S.payKzt=true;break;case'newPath':S.Z=ZB.map(()=>rn());break;case'basePath':S.Z=ZB.slice();break;case'mc':runMC();return;default:return}
+  render()});
+$('sl').addEventListener('input',e=>{S.chg=e.target.value/100;render()});
+$('prot').addEventListener('change',e=>{S.prot=e.target.checked;render()});
+$('amt2').addEventListener('input',e=>{const v=+e.target.value.replace(/[^0-9]/g,'');if(v>=10000&&v<=5000000){S.N=v;render()}});
+$('amt2').addEventListener('blur',render);
+$('agree').addEventListener('change',()=>{$('join').disabled=!$('agree').checked});
+$('amt').addEventListener('input',e=>{const v=+e.target.value.replace(/[^0-9]/g,'');if(v>=10000&&v<=5000000){S.N=v;render()}});
+$('amt').addEventListener('blur',render);
+seed=Date.now()%100000;
+const ro=new ResizeObserver(()=>{drawPay();renderOps()});ro.observe($('pay'));ro.observe($('path'));
+render();
+}
+</script>
+</body>
+</html>

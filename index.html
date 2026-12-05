@@ -132,6 +132,19 @@ tr.tot td{font-weight:700;border-bottom:2px solid var(--ink)}
 @media(max-width:600px){.trio{grid-template-columns:minmax(0,1fr)}.app{min-height:0}.phone{border-width:6px;border-radius:28px}}
 @media(prefers-reduced-motion:no-preference){.marker{transition:transform .25s ease}}
 </style>
+<style id="app-only">
+/* 휴대폰 데모용: 앱 화면 하나만 꽉 차게 */
+.top,#vOps,#vCust>.panel,.phone>.status{display:none!important}
+body{background:var(--panel)}
+main{max-width:480px;padding:0;margin:0 auto}
+#vCust.grid{display:block}
+.phone{border:0;border-radius:0;box-shadow:none;max-width:none;width:100%;overflow:visible;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}
+.phone>.app{flex:1;padding-top:max(4px,env(safe-area-inset-top))}
+.splash{min-height:calc(100vh - 30px);min-height:calc(100dvh - 30px);box-sizing:border-box}
+.tabbar{position:sticky;bottom:0;z-index:5;padding-bottom:max(10px,env(safe-area-inset-bottom))}
+.demo-note{margin:0;padding:6px 16px;font-size:11px;line-height:1.4;color:var(--mute);text-align:center;background:var(--panel)}
+@media(min-width:481px){body{background:var(--bg)}main{box-shadow:0 0 0 1px var(--line)}}
+</style>
 </head>
 <body>
 <header class="top"><div class="row">
@@ -271,6 +284,7 @@ tr.tot td{font-weight:700;border-bottom:2px solid var(--ink)}
     </div>
     </div>
   </div>
+  <p class="demo-note">금융공학개론 수업용 시제품 · 실제 금융 서비스가 아닙니다</p>
   <nav class="tabbar" id="tabbar"><button id="nHome" class="on"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg><span data-i="nHome">홈</span></button><button id="nSend"><svg viewBox="0 0 24 24"><path d="M4 12h14M13 6l6 6-6 6"/></svg><span data-i="t1">송금</span></button><button id="nShield"><svg viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6z"/></svg><span data-i="t8">안심환율</span></button><button id="nMe"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 15-5 16 0"/></svg><span data-i="nMe">내 정보</span></button></nav>
   </div>
 
